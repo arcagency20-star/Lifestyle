@@ -1,11 +1,21 @@
 import { Avatar, Tag } from "@/components/Brand";
 import { PortalShell } from "@/components/PortalShell";
+import { getAuth } from "@/lib/auth";
+import { getDatabase } from "@/lib/database";
+import { redirect } from "next/navigation";
 
 const nav = [{label:"My day",href:"/",icon:"⌂"},{label:"Customers",href:"/customers",icon:"♙"},{label:"Calendar",href:"/calendar",icon:"▦"},{label:"Tasks",href:"/tasks",icon:"☷"},{label:"Messages",href:"/messages",icon:"✉"}];
 const sessions = [{time:"9:00",name:"Maya Chen",kind:"Movement · First session",initials:"MC",tone:"peach",tag:"IN PERSON",tagTone:"sage"},{time:"10:30",name:"Alex Morgan",kind:"Movement · Check-in",initials:"AM",tone:"lavender",tag:"IN PERSON",tagTone:"sage"},{time:"1:00",name:"Sam Rivera",kind:"Movement · Strength basics",initials:"SR",tone:"blue",tag:"VIDEO",tagTone:"blue"}];
 
-export default function TeamPortal() {
-  return <PortalShell eyebrow="TEAM WORKSPACE" title="My day" active="My day" nav={nav} user="JT">
+export const dynamic = "force-dynamic";
+
+export default async function TeamPortal() {
+  const { data: session } = await getAuth().getSession();
+  if (!session?.user) redirect("/team/login");
+  const sql = getDatabase();
+  const [membership] = await sql`SELECT is_active FROM public.team_members WHERE auth_user_id = ${session.user.id}`;
+  if (!membership?.is_active) return <main className="worker-login-page"><section className="worker-login-card"><span className="auth-kicker auth-kicker-bright">APPLICATION REVIEW</span><h1>Your team access is pending.</h1><p>We’ll enable your worker portal after your professional application has been reviewed. You can submit or update your application below.</p><a className="worker-join-link" href="/worker-apply">Open worker application →</a><p><a className="worker-join-link" href="/team/login">Continue to sign-in →</a></p></section></main>;
+  return <PortalShell eyebrow="TEAM WORKSPACE" title="My day" active="My day" nav={nav} user="JT" workerPortal>
     <div className="welcome-row"><div><div className="eyebrow">MONDAY, 14 DECEMBER</div><h1>Your day, Jordan <span className="wave">✳</span></h1><p className="muted">You have 3 sessions and 2 follow-ups today.</p></div><button className="button button-dark">+ New appointment</button></div>
     <a className="worker-apply-banner" href="/worker-apply"><span className="worker-apply-banner-icon">✳</span><span><strong>New to Wellnest?</strong><small>Register as a professional and submit your qualifications for review.</small></span><b>Apply to join <i>→</i></b></a>
     <div className="stat-grid team-stats"><div className="stat-card"><span className="stat-label">TODAY’S SESSIONS</span><strong>3</strong><small>One more than last Monday</small></div><div className="stat-card"><span className="stat-label">FOLLOW-UPS DUE</span><strong>2</strong><small className="stat-warm">1 needs attention today</small></div><div className="stat-card"><span className="stat-label">ACTIVE CUSTOMERS</span><strong>18</strong><small>Across your caseload</small></div></div>
@@ -14,4 +24,3 @@ export default function TeamPortal() {
     <section className="panel caseload-panel"><div className="panel-head"><div><div className="eyebrow">YOUR PEOPLE</div><h2>Recent customers</h2></div><a href="/customers" className="subtle-link">View caseload <span>↗</span></a></div><div className="customer-table"><div className="customer-table-head"><span>CUSTOMER</span><span>LAST SESSION</span><span>PLAN STATUS</span><span>NEXT STEP</span></div><div className="customer-table-row"><div><Avatar initials="MC" tone="peach" /><span><strong>Maya Chen</strong><small>Joined 7 Dec</small></span></div><span>New customer</span><Tag tone="peach">STARTING</Tag><span>Review intake <b>↗</b></span></div><div className="customer-table-row"><div><Avatar initials="AM" tone="lavender" /><span><strong>Alex Morgan</strong><small>Member since Oct</small></span></div><span>10 Dec</span><Tag tone="sage">ON TRACK</Tag><span>Movement check-in <b>↗</b></span></div><div className="customer-table-row"><div><Avatar initials="SR" tone="blue" /><span><strong>Sam Rivera</strong><small>Member since Nov</small></span></div><span>11 Dec</span><Tag tone="blue">IN PROGRESS</Tag><span>Strength basics <b>↗</b></span></div></div></section>
   </PortalShell>;
 }
-

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./styles.css";
+import { CookieConsent } from "@/components/CookieConsent";
+import { WellbeingAssistant } from "@/components/WellbeingAssistant";
 
 export const metadata: Metadata = {
   title: "Wellnest — feel better, one day at a time",
@@ -8,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body>{children}<CookieConsent /><WellbeingAssistant /></body></html>;
 }

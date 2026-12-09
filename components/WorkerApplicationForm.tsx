@@ -3,13 +3,23 @@
 import { useState, type FormEvent } from "react";
 
 export function WorkerApplicationForm() {
-  const [cvName, setCvName] = useState("");
-  const [credentialName, setCredentialName] = useState("");
   const [previewReady, setPreviewReady] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPreviewReady(true);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    setPreviewReady(false);
+    try {
+      const response = await fetch("/api/worker-applications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fullName: form.get("fullName"), email: form.get("email"), phone: form.get("phone"), role: form.get("role"), qualifications: form.get("qualifications"), experience: form.get("experience"), consent: form.get("consent") === "on" }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Please check your details and try again.");
+      setPreviewReady(true);
+      formElement.reset();
+    } catch (error) {
+      setPreviewReady(false);
+      window.alert(error instanceof Error ? error.message : "We couldn't submit your application.");
+    }
   }
 
   return <form className="worker-application-form" onSubmit={handleSubmit}>
@@ -21,13 +31,8 @@ export function WorkerApplicationForm() {
       <label>Qualifications<textarea name="qualifications" rows={3} placeholder="Relevant qualifications and professional registration" required /></label>
       <label>Experience<textarea name="experience" rows={3} placeholder="Briefly describe your experience and approach" required /></label>
     </div>
-    <div className="application-uploads">
-      <label className="upload-card"><span className="upload-symbol">↑</span><strong>CV or résumé</strong><small>{cvName || "PDF or DOCX · up to 10 MB"}</small><input type="file" accept=".pdf,.doc,.docx" onChange={event => setCvName(event.target.files?.[0]?.name ?? "")} /></label>
-      <label className="upload-card"><span className="upload-symbol">✳</span><strong>Qualifications or licenses</strong><small>{credentialName || "PDF, JPG or PNG · up to 10 MB"}</small><input type="file" accept=".pdf,.jpg,.jpeg,.png" multiple onChange={event => setCredentialName(Array.from(event.target.files ?? []).map(file => file.name).join(", "))} /></label>
-    </div>
-    <label className="application-consent"><input type="checkbox" required /> I confirm the information is accurate and consent to Wellnest reviewing this application.</label>
-    <button className="button button-bright auth-submit" type="submit">Preview application <span>→</span></button>
-    {previewReady && <p className="application-preview-state" role="status">Preview ready. Your details and file selections have not been sent or saved. Secure CRM review is not connected yet.</p>}
+    <label className="application-consent"><input type="checkbox" name="consent" required /> I confirm the information is accurate and consent to Wellnest reviewing this application.</label>
+    <button className="button button-bright auth-submit" type="submit">Submit application <span>→</span></button>
+    {previewReady && <p className="application-preview-state" role="status">Application submitted. Wellnest can now review it in the database. Please allow the team time to follow up.</p>}
   </form>;
 }
-

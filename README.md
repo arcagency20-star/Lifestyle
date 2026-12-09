@@ -44,6 +44,18 @@ lifestyle/
 4. Start the project with `npm run dev`.
 5. Open the local URLs in the table above. The admin hostname prompts for the configured credentials. `localhost/admin` is also available for local administration.
 
+## Website assistant and footer setup
+
+The public site includes a privacy choice panel and a wellbeing assistant endpoint that calls Ollama from the server. Install the selected model with `ollama pull qwen3:8b`, then set `OLLAMA_BASE_URL` to the Ollama service base URL and `OLLAMA_MODEL=qwen3:8b`. Keep the Ollama service private and do not expose this URL as a `NEXT_PUBLIC_` variable. On Render, `localhost` refers to the Render instance; Ollama must run at a network address the web service can reach. Without `OLLAMA_BASE_URL`, the production endpoint returns a friendly unavailable response.
+
+Set `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_TIKTOK_URL`, and `NEXT_PUBLIC_WHATSAPP_URL` to the real organization profiles or contact link. Set `NEXT_PUBLIC_CONTACT_EMAIL` to the published contact address. Social icons are visible but inactive until their destinations are configured. The cookie panel saves necessary, analytics, and marketing preferences in the visitor's browser; optional trackers are not currently loaded.
+
+## Membership pricing and M-Pesa sandbox
+
+The public membership cards and signup use one shared tier list: Free Trial (KSh 0), Plus (KSh 299/month), and Ultra (KSh 600/month). Paid checkout sends a server-side M-Pesa Express STK Push using the fixed price in that list; the browser cannot choose the amount. M-Pesa credentials must be configured as private server environment variables (`MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, and `MPESA_PASSKEY`). The sandbox shortcode defaults to `174379`; set a long random `MPESA_CALLBACK_TOKEN` and a public HTTPS `MPESA_CALLBACK_URL` ending in `/api/payments/mpesa/callback`.
+
+Before testing checkout, apply `db/migrations/002_mpesa_memberships.sql` to the Neon database after `001_lifestyle.sql`, then set the M-Pesa variables in the web service’s private environment. Sandbox callbacks activate a pending paid plan only when its checkout reference, amount, and phone match the recorded attempt. Paid plans are monthly but must be renewed manually; automatic recurring charges and the Free Trial duration are not configured.
+
 ## Current implementation status
 
 The pages are a responsive front-end prototype using fictional sample records. Navigation and panels illustrate the intended customer, worker, and CRM surfaces. They are not connected to a database, real identity provider, scheduling service, payment processor, or messaging provider. Do not enter real customer or health information.
@@ -59,4 +71,3 @@ The project uses the current Next.js 16 Proxy convention for hostname routing. P
 3. Implement enquiry intake, customer profiles, consent records, appointment management, and staff assignment.
 4. Add secure professional records and consent-controlled cross-discipline referrals.
 5. Connect notifications and one payment flow; then add automated acceptance checks and deployment configuration.
-
