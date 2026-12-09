@@ -1,6 +1,6 @@
 import { SectionPlaceholder } from "@/components/SectionPlaceholder";
 
-const nav = [{label:"My day",href:"/",icon:"⌂"},{label:"Customers",href:"/customers",icon:"♙"},{label:"Calendar",href:"/calendar",icon:"▦"},{label:"Tasks",href:"/tasks",icon:"☷"},{label:"Messages",href:"/messages",icon:"✉"}];
+const nav = [{label:"My day",href:"/",icon:"⌂"},{label:"Customers",href:"/customers",icon:"♙"},{label:"Calendar",href:"/calendar",icon:"▦"},{label:"Tasks",href:"/tasks",icon:"☷"},{label:"Messages",href:"/messages",icon:"✉"},{label:"Community",href:"/community",icon:"◎"}];
 const titles: Record<string, string> = { customers: "Customers", calendar: "Calendar", tasks: "Tasks", messages: "Messages" };
 
 export default async function TeamSection({ params }: { params: Promise<{ section: string[] }> }) {
