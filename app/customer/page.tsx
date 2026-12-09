@@ -22,7 +22,7 @@ export default async function CustomerPortal() {
   const [customer] = await sql`SELECT id, full_name FROM public.customer_profiles WHERE auth_user_id = ${session.user.id} LIMIT 1`;
   const [subscription] = customer ? await sql`SELECT plan_key, status FROM public.membership_subscriptions WHERE customer_id = ${customer.id} ORDER BY created_at DESC LIMIT 1` : [];
   const name = customer?.full_name || session.user.name || session.user.email?.split("@")[0] || "there";
-  const firstName = String(name).split(/\\s+/)[0];
+  const firstName = String(name).split(/\s+/)[0];
   const plan = subscription ? getPlan(subscription.plan_key) : null;
   const initials = String(name).split(/\\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase();
 
