@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -42,12 +43,16 @@ export async function POST(request: Request) {
       signal: controller.signal,
       cache: "no-store",
     });
-    if (!response.ok) return NextResponse.json({ error: "The assistant is unavailable right now. Please try again later." }, { status: 502 });
+    if (!response.ok) {
+      console.error("Ollama chat request failed", { status: response.status, model: process.env.OLLAMA_MODEL || "qwen3:8b" });
+      return NextResponse.json({ error: "The assistant service did not accept the request. Please try again later." }, { status: 502 });
+    }
     const data: unknown = await response.json();
     const reply = data && typeof data === "object" ? (data as { message?: { content?: unknown } }).message?.content : null;
     if (typeof reply !== "string" || !reply.trim()) return NextResponse.json({ error: "The assistant returned an empty reply. Please try again." }, { status: 502 });
     return NextResponse.json({ reply: reply.trim() }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    console.error("Ollama chat service is unreachable", error instanceof Error ? error.message : "Unknown connection error");
     return NextResponse.json({ error: "The assistant cannot reach its AI service right now." }, { status: 503 });
   } finally { clearTimeout(timeout); }
 }
