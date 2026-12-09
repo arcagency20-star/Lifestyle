@@ -4,7 +4,7 @@ import { getAuth } from "@/lib/auth";
 import { getDatabase } from "@/lib/database";
 import { redirect } from "next/navigation";
 
-const nav = [{label:"My day",href:"/",icon:"⌂"},{label:"Customers",href:"/customers",icon:"♙"},{label:"Calendar",href:"/calendar",icon:"▦"},{label:"Tasks",href:"/tasks",icon:"☷"},{label:"Messages",href:"/messages",icon:"✉"},{label:"Community",href:"/community",icon:"◎"}];
+const nav = [{label:"My day",href:"/",icon:"⌂"},{label:"Customers",href:"/customers",icon:"♙"},{label:"Calendar",href:"/calendar",icon:"▦"},{label:"Tasks",href:"/tasks",icon:"☷"},{label:"Messages",href:"/messages",icon:"✉"},{label:"Community",href:"/team/community",icon:"◎"}];
 const sessions = [{time:"9:00",name:"Maya Chen",kind:"Movement · First session",initials:"MC",tone:"peach",tag:"IN PERSON",tagTone:"sage"},{time:"10:30",name:"Alex Morgan",kind:"Movement · Check-in",initials:"AM",tone:"lavender",tag:"IN PERSON",tagTone:"sage"},{time:"1:00",name:"Sam Rivera",kind:"Movement · Strength basics",initials:"SR",tone:"blue",tag:"VIDEO",tagTone:"blue"}];
 
 export const dynamic = "force-dynamic";
