@@ -63,6 +63,8 @@ func main() {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
+		// The gateway credential is only for this proxy. Do not forward it to Ollama.
+		r.Header.Del("Authorization")
 		upstream.ServeHTTP(w, r)
 	})
 
