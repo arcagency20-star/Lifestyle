@@ -1,4 +1,5 @@
 import { PortalShell } from "@/components/PortalShell";
+import { CustomerWellbeing } from "@/components/CustomerWellbeing";
 import { getAuth } from "@/lib/auth";
 import { getDatabase } from "@/lib/database";
 import { getPlan } from "@/lib/plans";
@@ -71,7 +72,7 @@ export default async function CustomerSection({ params }: { params: Promise<{ se
         </section>
       </>}
 
-      {key === "appointments" && <section className="customer-feature-hero"><div className="customer-feature-icon">▦</div><span className="customer-overline">YOUR SESSIONS</span><h2>Make time for your wellbeing.</h2><p>Your upcoming and past appointments will be shown here once appointment booking is connected to your account.</p><div className="customer-feature-note"><strong>Booking is not available in the portal yet.</strong><span>We’re preparing the appointment workflow so you can book a session, see your practitioner and manage changes in one place.</span></div><a className="customer-primary-link" href="mailto:hello@wellnest.example?subject=Wellnest%20appointment%20request">Request an appointment by email ↗</a></section>}
+      {key === "appointments" && <CustomerWellbeing />}
 
       {key === "messages" && <section className="customer-feature-hero"><div className="customer-feature-icon">✉</div><span className="customer-overline">YOUR CONVERSATIONS</span><h2>A little support goes a long way.</h2><p>This space is being prepared for private conversations with the Wellnest team. When messaging is enabled, your replies and updates will be kept together here.</p><div className="customer-feature-note"><strong>Need help right now?</strong><span>Reach the team directly while in-app messaging is being built.</span></div><a className="customer-primary-link" href="mailto:hello@wellnest.example?subject=Wellnest%20support">Contact the Wellnest team ↗</a></section>}
 
