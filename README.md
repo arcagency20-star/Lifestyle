@@ -46,7 +46,9 @@ lifestyle/
 
 ## Website assistant and footer setup
 
-The public site includes a privacy choice panel and a wellbeing assistant endpoint that calls Ollama from the server. Install the selected model with `ollama pull qwen3:8b`, then set `OLLAMA_BASE_URL` to the Ollama service base URL and `OLLAMA_MODEL=qwen3:8b`. Keep the Ollama service private and do not expose this URL as a `NEXT_PUBLIC_` variable. On Render, `localhost` refers to the Render instance; Ollama must run at a network address the web service can reach. Without `OLLAMA_BASE_URL`, the production endpoint returns a friendly unavailable response.
+The public site includes a privacy choice panel and a wellbeing assistant endpoint that calls Ollama from the server. Install the selected model with `ollama pull qwen3:8b`, then set `OLLAMA_BASE_URL` to the Ollama service base URL and `OLLAMA_MODEL=qwen3:8b`. Keep the Ollama service private and do not expose this URL as a `NEXT_PUBLIC_` variable. On Render, `localhost` refers to the Render instance; Ollama must run at a network address the web service can reach. Without `OLLAMA_BASE_URL`, the production endpoint returns a friendly unavailable response. The service URL must include the scheme and host only, for example `https://your-private-ollama-host` (do not append `/api/chat`).
+
+For Render account creation, configure `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (a random secret with at least 32 characters), and `DATABASE_URL` as private environment variables. Enable Managed Auth on the same Neon branch and allow the production app origin in Neon Auth trusted domains. Apply `db/migrations/001_lifestyle.sql` and then `db/migrations/002_mpesa_memberships.sql` to that branch. The app cannot create customer profiles or memberships until the database URL and migrations are available. Missing auth settings now return a clear 503 response instead of an unhandled server error.
 
 Set `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_TIKTOK_URL`, and `NEXT_PUBLIC_WHATSAPP_URL` to the real organization profiles or contact link. Set `NEXT_PUBLIC_CONTACT_EMAIL` to the published contact address. Social icons are visible but inactive until their destinations are configured. The cookie panel saves necessary, analytics, and marketing preferences in the visitor's browser; optional trackers are not currently loaded.
 
@@ -71,3 +73,4 @@ The project uses the current Next.js 16 Proxy convention for hostname routing. P
 3. Implement enquiry intake, customer profiles, consent records, appointment management, and staff assignment.
 4. Add secure professional records and consent-controlled cross-discipline referrals.
 5. Connect notifications and one payment flow; then add automated acceptance checks and deployment configuration.
+
