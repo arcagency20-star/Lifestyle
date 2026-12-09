@@ -19,6 +19,11 @@ export async function POST(request: Request) {
       VALUES (${session.user.id}, ${fullName.trim()})
       ON CONFLICT (auth_user_id) DO UPDATE SET full_name = EXCLUDED.full_name, updated_at = now()
       RETURNING id`;
+    // Public registration may create a customer role only. Existing elevated
+    // roles are preserved and cannot be overwritten by this endpoint.
+    await sql`INSERT INTO public.user_roles (auth_user_id, role)
+      VALUES (${session.user.id}, 'customer')
+      ON CONFLICT (auth_user_id) DO NOTHING`;
     const status = planKey === "free-trial" ? "active" : "pending";
     const startedAt = planKey === "free-trial" ? new Date() : null;
     await sql`INSERT INTO public.membership_subscriptions (customer_id, plan_key, status, started_at)
