@@ -34,12 +34,12 @@ export async function POST(request: Request) {
   const baseUrl = (process.env.OLLAMA_BASE_URL || (process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:11434")).replace(/\/+$/, "");
   if (!baseUrl) return NextResponse.json({ error: "The assistant is not connected yet. Please contact our team instead." }, { status: 503 });
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 45_000);
+  const timeout = setTimeout(() => controller.abort(), 120_000);
   try {
     const response = await fetch(`${baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: process.env.OLLAMA_MODEL || "qwen3:8b", messages: [{ role: "system", content: systemPrompt }, ...validMessages], stream: false, options: { num_predict: 450, temperature: 0.5 } }),
+      body: JSON.stringify({ model: process.env.OLLAMA_MODEL || "qwen3:8b", messages: [{ role: "system", content: systemPrompt }, ...validMessages], stream: false, think: false, keep_alive: "30m", options: { num_predict: 180, temperature: 0.5 } }),
       signal: controller.signal,
       cache: "no-store",
     });
