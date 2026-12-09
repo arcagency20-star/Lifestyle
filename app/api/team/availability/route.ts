@@ -52,6 +52,63 @@ export async function POST(request: NextRequest) {
       if (!slot) return NextResponse.json({ error: "You already have a slot starting at that time." }, { status: 409 });
       return NextResponse.json({ ok: true, id: slot.id }, { status: 201 });
     }
+    if (payload.action === "appointment-status") {
+      const allowed = ["confirmed", "completed", "cancelled"];
+      if (typeof payload.appointmentId !== "string" || !allowed.includes(payload.status)) {
+        return NextResponse.json({ error: "Choose a valid appointment action." }, { status: 400 });
+      }
+      if (payload.status === "cancelled") {
+        const [changed] = await sql`WITH updated AS (
+          UPDATE public.customer_appointments SET status='cancelled',updated_at=now()
+          WHERE id=${payload.appointmentId} AND worker_user_id=${worker.auth_user_id}
+            AND status IN ('booked','confirmed') RETURNING availability_id
+        ), released AS (
+          UPDATE public.worker_availability SET status='open'
+          WHERE id=(SELECT availability_id FROM updated) RETURNING id
+        ) SELECT id FROM released`;
+        if (!changed) return NextResponse.json({ error: "This appointment cannot be cancelled." }, { status: 409 });
+      } else if (payload.status === "completed") {
+        const [changed] = await sql`UPDATE public.customer_appointments b SET status='completed',updated_at=now()
+          FROM public.worker_availability a
+          WHERE b.availability_id=a.id AND b.id=${payload.appointmentId}
+            AND b.worker_user_id=${worker.auth_user_id} AND b.status IN ('booked','confirmed')
+            AND a.starts_at <= now() RETURNING b.id`;
+        if (!changed) return NextResponse.json({ error: "Only a session that has started can be marked completed." }, { status: 409 });
+      } else {
+        const [changed] = await sql`UPDATE public.customer_appointments SET status='confirmed',updated_at=now()
+          WHERE id=${payload.appointmentId} AND worker_user_id=${worker.auth_user_id}
+            AND status='booked' RETURNING id`;
+        if (!changed) return NextResponse.json({ error: "This appointment is no longer awaiting confirmation." }, { status: 409 });
+      }
+      return NextResponse.json({ ok: true, status: payload.status });
+    }
+    if (payload.action === "reschedule") {
+      if (typeof payload.appointmentId !== "string" || typeof payload.startsAt !== "string") {
+        return NextResponse.json({ error: "Appointment and new start time are required." }, { status: 400 });
+      }
+      const start = new Date(payload.startsAt);
+      if (!Number.isFinite(start.getTime()) || start.getTime() < Date.now() + 10 * 60 * 1000 || start.getTime() > Date.now() + 90 * 86400000) {
+        return NextResponse.json({ error: "Choose a future time within the next 90 days." }, { status: 400 });
+      }
+      const [changed] = await sql`WITH target AS (
+        SELECT id,availability_id,worker_user_id,session_type FROM public.customer_appointments
+        WHERE id=${payload.appointmentId} AND worker_user_id=${worker.auth_user_id}
+          AND status IN ('booked','confirmed')
+      ), new_slot AS (
+        INSERT INTO public.worker_availability(worker_user_id,starts_at,ends_at,session_type,status)
+        SELECT worker_user_id,${start.toISOString()},${new Date(start.getTime()+45*60000).toISOString()},session_type,'booked'
+        FROM target ON CONFLICT(worker_user_id,starts_at) DO NOTHING RETURNING id
+      ), release_old AS (
+        UPDATE public.worker_availability SET status='open'
+        WHERE id=(SELECT availability_id FROM target) AND EXISTS(SELECT 1 FROM new_slot) RETURNING id
+      ), updated AS (
+        UPDATE public.customer_appointments SET availability_id=(SELECT id FROM new_slot),
+          status='booked',meeting_url=NULL,updated_at=now()
+        WHERE id=(SELECT id FROM target) AND EXISTS(SELECT 1 FROM release_old) RETURNING id
+      ) SELECT id FROM updated`;
+      if (!changed) return NextResponse.json({ error: "Could not reschedule. Check that the new time is free and the appointment is still active." }, { status: 409 });
+      return NextResponse.json({ ok: true, appointmentId: changed.id });
+    }
     if (payload.action === "meeting-link") {
       if (typeof payload.appointmentId !== "string" || typeof payload.meetingUrl !== "string") return NextResponse.json({ error: "Appointment and meeting link are required." }, { status: 400 });
       let url: URL;
