@@ -65,6 +65,9 @@ func main() {
 		}
 		// The gateway credential is only for this proxy. Do not forward it to Ollama.
 		r.Header.Del("Authorization")
+		// Ollama validates the Host header against its local bind address. The
+		// incoming public Railway host must not be forwarded to the local server.
+		r.Host = target.Host
 		upstream.ServeHTTP(w, r)
 	})
 
