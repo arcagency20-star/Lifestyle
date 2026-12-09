@@ -1,4 +1,11 @@
+FROM golang:1.24-alpine AS proxy-builder
+WORKDIR /src
+COPY ollama/proxy.go ./proxy.go
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /ollama-proxy ./proxy.go
+
 FROM ollama/ollama:latest
+COPY --from=proxy-builder /ollama-proxy /usr/local/bin/ollama-proxy
 COPY ollama/start.sh /start.sh
 RUN chmod +x /start.sh
+EXPOSE 3000
 ENTRYPOINT ["/bin/bash", "/start.sh"]
