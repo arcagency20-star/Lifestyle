@@ -1,6 +1,6 @@
 import { SectionPlaceholder } from "@/components/SectionPlaceholder";
 
-const nav = [{label:"Overview",href:"/",icon:"⌂"},{label:"My plan",href:"/plan",icon:"◷"},{label:"Appointments",href:"/appointments",icon:"▦"},{label:"Messages",href:"/messages",icon:"✉"},{label:"Community",href:"/community",icon:"◎"},{label:"Resources",href:"/resources",icon:"▤"}];
+const nav = [{label:"Overview",href:"/",icon:"⌂"},{label:"My plan",href:"/plan",icon:"◷"},{label:"Appointments",href:"/appointments",icon:"▦"},{label:"Messages",href:"/messages",icon:"✉"},{label:"Community",href:"/customer/community",icon:"◎"},{label:"Resources",href:"/resources",icon:"▤"}];
 const titles: Record<string, string> = { plan: "My plan", appointments: "Appointments", messages: "Messages", resources: "Resources" };
 
 export default async function CustomerSection({ params }: { params: Promise<{ section: string[] }> }) {
