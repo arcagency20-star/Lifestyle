@@ -1,16 +1,44 @@
-import { Avatar, Tag } from "@/components/Brand";
 import { PortalShell } from "@/components/PortalShell";
+import { requireAppRole } from "@/lib/authorization";
+import { getDatabase } from "@/lib/database";
 
-const nav = [{label:"Overview",href:"/",icon:"⌂"},{label:"Customers",href:"/customers",icon:"♙"},{label:"Enquiries",href:"/enquiries",icon:"✉"},{label:"Team",href:"/team",icon:"♧"},{label:"Services",href:"/services",icon:"◈"},{label:"Reports",href:"/reports",icon:"▥"}];
+export const dynamic = "force-dynamic";
+const nav = [
+  { label: "Overview", href: "/admin", icon: "⌂" },
+  { label: "Customers", href: "/admin/customers", icon: "♙" },
+  { label: "Team", href: "/admin/team", icon: "♧" },
+];
 
-export default function AdminCRM() {
+export default async function AdminCRM() {
+  await requireAppRole(["admin"]);
+  const sql = getDatabase();
+  const [customerRows, membershipRows, pendingRows, paymentRows, recentCustomers] = await Promise.all([
+    sql`SELECT count(*)::int AS total FROM public.customer_profiles`,
+    sql`SELECT count(*) FILTER (WHERE status = 'active')::int AS active, count(*) FILTER (WHERE status = 'pending')::int AS pending FROM public.membership_subscriptions`,
+    sql`SELECT count(*)::int AS total FROM public.worker_applications WHERE review_status = 'pending'`,
+    sql`SELECT count(*)::int AS total FROM public.mpesa_payments WHERE status = 'paid'`,
+    sql`SELECT c.id, c.full_name, c.created_at, m.plan_key, m.status AS membership_status FROM public.customer_profiles c LEFT JOIN LATERAL (SELECT plan_key, status FROM public.membership_subscriptions WHERE customer_id = c.id ORDER BY created_at DESC LIMIT 1) m ON true ORDER BY c.created_at DESC LIMIT 5`
+  ]);
+  const customers = customerRows[0]?.total ?? 0;
+  const active = membershipRows[0]?.active ?? 0;
+  const pendingMemberships = membershipRows[0]?.pending ?? 0;
+  const pendingWorkers = pendingRows[0]?.total ?? 0;
+  const paidPayments = paymentRows[0]?.total ?? 0;
+
   return <PortalShell eyebrow="ADMINISTRATION" title="CRM overview" active="Overview" nav={nav} user="AD">
-    <div className="admin-banner"><span>◆</span><p><strong>Private administration preview</strong> · Sample records only. Connect organization sign-in and production data controls before launch.</p></div>
-    <div className="welcome-row admin-welcome"><div><div className="eyebrow">MONDAY, 14 DECEMBER</div><h1>Good morning, team <span className="wave">✳</span></h1><p className="muted">Here’s a clear view of what’s happening across Wellnest.</p></div><button className="button button-dark">+ Add customer</button></div>
-    <div className="stat-grid"><div className="stat-card"><span className="stat-label">ACTIVE CUSTOMERS</span><strong>248</strong><small><b className="up">↑ 12%</b> from last month</small></div><div className="stat-card"><span className="stat-label">NEW ENQUIRIES</span><strong>18</strong><small>6 need a first response</small></div><div className="stat-card"><span className="stat-label">SESSIONS THIS WEEK</span><strong>94</strong><small>Across 3 services</small></div><div className="stat-card"><span className="stat-label">FOLLOW-UPS DUE</span><strong>7</strong><small className="stat-warm">3 are past due</small></div></div>
-    <section className="panel worker-review-panel"><div className="panel-head"><div><div className="eyebrow">PROFESSIONAL ONBOARDING</div><h2>Worker applications</h2></div><span className="review-status"><i /> CRM intake preview</span></div><div className="review-empty"><span>✳</span><div><strong>Application review queue</strong><p>Submitted worker profiles, qualifications and documents will appear here for administrator approval when secure application storage is connected.</p></div><span className="review-count">0 pending</span></div></section>
-    <div className="content-grid admin-content-grid"><section className="panel pipeline-panel"><div className="panel-head"><div><div className="eyebrow">CUSTOMER JOURNEY</div><h2>Enquiry pipeline</h2></div><a href="/enquiries" className="subtle-link">Open pipeline <span>↗</span></a></div><div className="pipeline-stages"><div><span className="pipeline-dot peach-dot"/><strong>18</strong><small>New enquiry</small><div className="pipeline-bar bar-peach"/></div><div><span className="pipeline-dot blue-dot"/><strong>12</strong><small>Contacted</small><div className="pipeline-bar bar-blue"/></div><div><span className="pipeline-dot sage-dot"/><strong>8</strong><small>Consult booked</small><div className="pipeline-bar bar-sage"/></div><div><span className="pipeline-dot lavender-dot"/><strong>5</strong><small>Joined</small><div className="pipeline-bar bar-lavender"/></div></div></section>
-      <section className="panel team-capacity"><div className="panel-head"><div><div className="eyebrow">SERVICE DELIVERY</div><h2>Team capacity</h2></div><a href="/team" className="subtle-link">See team <span>↗</span></a></div><div className="capacity-item"><div className="capacity-copy"><span>Movement</span><strong>76%</strong></div><div className="capacity-track"><i style={{width:"76%"}} /></div></div><div className="capacity-item"><div className="capacity-copy"><span>Nutrition</span><strong>62%</strong></div><div className="capacity-track"><i style={{width:"62%"}} /></div></div><div className="capacity-item"><div className="capacity-copy"><span>Psychology</span><strong>84%</strong></div><div className="capacity-track"><i style={{width:"84%"}} /></div></div><p className="capacity-note">Average booked availability this week</p></section></div>
-    <section className="panel records-panel"><div className="panel-head"><div><div className="eyebrow">NEEDS A NEXT STEP</div><h2>Recent customer activity</h2></div><a href="/customers" className="subtle-link">All customers <span>↗</span></a></div><div className="toolbar"><div className="search-box">⌕ <span>Search customers or enquiries</span></div><button className="filter-button">All statuses⌄</button><button className="filter-button">All services⌄</button></div><div className="customer-table"><div className="customer-table-head admin-table-head"><span>CUSTOMER</span><span>SERVICE</span><span>STATUS</span><span>OWNER</span><span>LAST ACTIVITY</span></div><div className="customer-table-row admin-table-row"><div><Avatar initials="MC" tone="peach"/><span><strong>Maya Chen</strong><small>maya.chen@example.com</small></span></div><span>Movement</span><Tag tone="peach">NEW ENQUIRY</Tag><span>Jordan Taylor</span><span>Today, 9:42 am</span></div><div className="customer-table-row admin-table-row"><div><Avatar initials="AM" tone="lavender"/><span><strong>Alex Morgan</strong><small>alex.morgan@example.com</small></span></div><span>Movement + Nutrition</span><Tag tone="sage">ACTIVE</Tag><span>Jordan Taylor</span><span>Yesterday</span></div><div className="customer-table-row admin-table-row"><div><Avatar initials="SR" tone="blue"/><span><strong>Sam Rivera</strong><small>sam.rivera@example.com</small></span></div><span>Nutrition</span><Tag tone="blue">ONBOARDING</Tag><span>Amara Okafor</span><span>12 Dec, 4:16 pm</span></div></div></section>
+    <div className="crm-page-heading"><div><span className="crm-eyebrow">LIFESTYLE OPERATIONS</span><h1>CRM overview</h1><p>Live customer, membership and team onboarding activity.</p></div></div>
+    <div className="crm-stats">
+      <div><span>Registered customers</span><strong>{customers}</strong></div>
+      <div><span>Active memberships</span><strong>{active}</strong></div>
+      <div><span>Pending memberships</span><strong>{pendingMemberships}</strong></div>
+      <div><span>Pending worker applications</span><strong>{pendingWorkers}</strong></div>
+      <div><span>Paid M-Pesa payments</span><strong>{paidPayments}</strong></div>
+    </div>
+    <div className="crm-dashboard-grid">
+      <section className="crm-panel"><div className="crm-panel-heading"><div><span className="crm-eyebrow">CUSTOMER RELATIONSHIPS</span><h2>Recently registered</h2><p>Latest customer records from the database.</p></div><a className="crm-text-link" href="/admin/customers">View all customers ↗</a></div>
+        {recentCustomers.length ? <div className="crm-recent-list">{recentCustomers.map((customer: any) => <div className="crm-recent-row" key={customer.id}><div><strong>{customer.full_name}</strong><small>Joined {new Date(customer.created_at).toLocaleDateString()}</small></div><span className={"crm-status " + (customer.membership_status || "none")}>{customer.membership_status || "No membership"}</span></div>)}</div> : <div className="crm-empty"><strong>No customers yet</strong><p>New registrations will appear here.</p></div>}
+      </section>
+      <section className="crm-panel"><div className="crm-panel-heading"><div><span className="crm-eyebrow">PEOPLE & ACCESS</span><h2>Worker onboarding</h2><p>Review applications and grant portal access.</p></div></div><div className="crm-highlight-number">{pendingWorkers}<span>pending applications</span></div><a className="crm-link-button" href="/admin/team">Open team management ↗</a></section>
+    </div>
   </PortalShell>;
 }
