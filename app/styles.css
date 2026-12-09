@@ -224,3 +224,102 @@ body{background:#fffdf7}.public-site{background:#fffdf7}.brand-mark{background:#
 @media(max-width:950px){.customer-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-resource-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.customer-page-heading,.customer-dashboard-heading{align-items:flex-start;flex-direction:column}.customer-page-heading h1,.customer-dashboard-heading h1{font-size:29px}.customer-plan-hero,.customer-dashboard-hero{padding:25px 22px;align-items:flex-start}.customer-plan-price{min-width:110px;padding:15px 10px}.customer-plan-price strong{font-size:20px}.customer-info-grid{grid-template-columns:1fr}.customer-benefit-grid{grid-template-columns:1fr}.customer-payment-row{grid-template-columns:1fr auto;gap:8px}.customer-payment-row .payment-state{grid-column:2;justify-self:end}.customer-feature-hero{padding:25px 21px}.customer-feature-hero h2{font-size:27px}.customer-resources-intro{padding:24px 21px}.customer-resource-grid{grid-template-columns:1fr}.customer-resource-card{min-height:240px}.customer-hero-art{width:82px;height:82px;flex-basis:82px}.customer-hero-art>span{font-size:30px}.customer-hero-art small{display:none}.customer-dashboard-grid{grid-template-columns:1fr 1fr}.customer-dashboard-card{min-height:190px;padding:15px}.customer-dashboard-bottom{align-items:flex-start;flex-direction:column}}
 @media(max-width:390px){.customer-dashboard-grid{grid-template-columns:1fr}.customer-dashboard-hero h2{font-size:31px}}
+
+
+/* Wellnest customer refresh: white, ink black and orange */
+:root{--wellnest-orange:#f36b2b;--wellnest-ink:#111111;--wellnest-paper:#ffffff}
+.customer-dashboard,.customer-page,.wellbeing-workspace{color:var(--wellnest-ink)}
+.customer-dashboard-hero{background-image:linear-gradient(90deg,rgba(10,10,10,.88),rgba(12,12,12,.55)),url("https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1800&q=85");background-size:cover;background-position:center 48%;color:#fff}
+.customer-dashboard-hero h2 em,.customer-hero-art,.customer-hero-link{color:#ff9a63}
+.customer-dashboard-icon,.customer-feature-icon{background:#fff0e8;color:var(--wellnest-orange)}
+.customer-dashboard-card b,.customer-dashboard-bottom>a,.customer-action-link,.customer-resource-card a{color:var(--wellnest-orange)}
+.customer-dashboard-bottom{background:#fff5ef}
+.customer-plan-hero{background-image:linear-gradient(90deg,rgba(15,15,15,.83),rgba(18,18,18,.42)),url("https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1600&q=85");background-size:cover;background-position:center;color:#fff}
+.customer-plan-hero h2,.customer-plan-hero p,.customer-plan-hero .customer-overline{color:#fff}
+.customer-plan-price{background:rgba(255,255,255,.94);color:#111}
+.customer-plan-price strong{color:#111}
+.customer-primary-link{background:#111;color:#fff}
+.customer-primary-link:hover,.wellbeing-slot>button:hover,.worker-schedule-controls>button:hover{background:#f36b2b}
+.customer-page-heading h1,.customer-dashboard-heading h1{color:#111}
+.customer-resource-card .resource-symbol{background:#fff0e8;color:#f36b2b}
+.customer-resource-card{box-shadow:0 8px 26px rgba(0,0,0,.035)}
+.wellbeing-workspace{display:flex;flex-direction:column;gap:28px}
+.wellbeing-cover{min-height:300px;border-radius:20px;overflow:hidden;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:25px;color:#fff;background-image:linear-gradient(90deg,rgba(12,12,12,.9),rgba(12,12,12,.42)),url("https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1800&q=85");background-size:cover;background-position:center 45%}
+.wellbeing-cover-copy{max-width:610px}.wellbeing-kicker{font-size:9px;letter-spacing:.16em;font-weight:800;color:#f36b2b}
+.wellbeing-cover h2{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:39px;line-height:1.08;margin:12px 0;color:#fff}.wellbeing-cover h2 em{color:#ff9a63;font-weight:400}
+.wellbeing-cover p{max-width:540px;color:#e7e7e7;font-size:12px;line-height:1.8}
+.wellbeing-cover-cta{display:inline-block;margin-top:12px;padding:12px 16px;border-radius:8px;background:#f36b2b;color:#fff;text-decoration:none;font-size:10px;font-weight:800}
+.wellbeing-cover-mark{width:150px;height:150px;border:1px solid rgba(255,255,255,.45);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 150px;color:#ff9a63}
+.wellbeing-cover-mark span{font-size:48px}.wellbeing-cover-mark small{text-align:center;font-size:8px;letter-spacing:.15em;line-height:1.6;color:#fff}
+.wellbeing-section{display:flex;flex-direction:column;gap:15px}
+.wellbeing-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.wellbeing-section-heading h2{font-family:'Playfair Display',Georgia,serif;font-size:25px;font-weight:500;color:#111;margin:6px 0}
+.wellbeing-section-heading p{font-size:11px;color:#777;line-height:1.6;margin:0}
+.wellbeing-today-count{border:1px solid #eee;border-radius:12px;padding:10px 15px;text-align:center;background:#fff}
+.wellbeing-today-count strong,.wellbeing-today-count span{display:block}.wellbeing-today-count strong{font-size:20px;color:#f36b2b}.wellbeing-today-count span{font-size:9px;color:#777}
+.wellbeing-discipline-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:15px}
+.wellbeing-habit-card,.wellbeing-chart-card,.wellbeing-calendar-card,.wellbeing-slot-card,.wellbeing-feature-card{border:1px solid #ececec;background:#fff;border-radius:15px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.025)}
+.wellbeing-card-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.wellbeing-card-title strong{font-size:13px;color:#111}.wellbeing-card-title>span{font-size:9px;color:#888}
+.wellbeing-habit{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #eee;border-radius:10px;padding:10px 12px;background:#fff;margin-top:8px;cursor:pointer;color:#111}
+.wellbeing-habit.done{background:#fff7f2;border-color:#ffd9c7}
+.wellbeing-habit-icon{width:33px;height:33px;border-radius:9px;background:#fff0e8;color:#f36b2b;display:grid;place-items:center;font-size:16px}
+.wellbeing-habit-copy{display:flex;flex-direction:column;gap:3px;flex:1}.wellbeing-habit-copy strong{font-size:11px}.wellbeing-habit-copy small{font-size:9px;color:#888}
+.wellbeing-check{width:23px;height:23px;border-radius:50%;border:1px solid #ddd;display:grid;place-items:center;color:#fff;font-size:12px}
+.wellbeing-habit.done .wellbeing-check{background:#f36b2b;border-color:#f36b2b}
+.wellbeing-chart{display:flex;gap:10px;height:175px;padding:12px 4px 0}
+.wellbeing-ylabels{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:20px;font-size:8px;color:#999}
+.wellbeing-bars{display:flex;align-items:stretch;justify-content:space-around;gap:8px;flex:1;border-bottom:1px solid #eee;background:repeating-linear-gradient(to bottom,transparent 0,transparent 48px,#f2f2f2 49px,#f2f2f2 50px)}
+.wellbeing-bar-column{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+.wellbeing-bar-track{height:calc(100% - 20px);width:70%;display:flex;align-items:flex-end;max-width:25px}
+.wellbeing-bar{width:100%;min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#ff9a63,#f36b2b);transition:height .25s}
+.wellbeing-bar-column small{font-size:8px;color:#888}
+.wellbeing-chart-foot{display:flex;align-items:baseline;gap:8px;margin-top:13px}.wellbeing-chart-foot strong{font-size:22px;color:#f36b2b}.wellbeing-chart-foot span{font-size:9px;color:#888}
+.wellbeing-calendar-layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.wellbeing-calendar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.wellbeing-calendar-top strong{font-size:13px;color:#111}
+.wellbeing-calendar-top button{width:29px;height:29px;border:1px solid #eee;border-radius:8px;background:#fff;font-size:20px;color:#f36b2b;cursor:pointer}
+.wellbeing-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wellbeing-weekday{text-align:center;font-size:8px;color:#999;padding:5px 0}
+.wellbeing-calendar-day{height:39px;position:relative;border:1px solid transparent;background:#fff;border-radius:8px;font-size:10px;color:#333;cursor:pointer}
+.wellbeing-calendar-day:hover{background:#fff3ed}.wellbeing-calendar-day.selected{background:#111;color:#fff}.wellbeing-calendar-day.today:not(.selected){border-color:#f36b2b}
+.wellbeing-calendar-day i,.wellbeing-calendar-legend i{position:absolute;bottom:5px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#f36b2b}
+.wellbeing-calendar-day.selected i{background:#fff}
+.wellbeing-calendar-legend{display:flex;gap:15px;margin-top:16px;font-size:8px;color:#888}
+.wellbeing-calendar-legend span{display:flex;align-items:center;gap:6px}.wellbeing-calendar-legend i{position:static}.wellbeing-calendar-legend b{width:8px;height:8px;border-radius:2px;background:#111}
+.wellbeing-slot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #eee;padding:13px 0}
+.wellbeing-slot>div{display:flex;flex-direction:column;gap:4px}.wellbeing-slot strong{font-size:13px;color:#111}.wellbeing-slot small,.wellbeing-slot em{font-size:9px;color:#777;font-style:normal}
+.wellbeing-slot>button,.worker-schedule-controls>button,.worker-meeting-link button{border:0;border-radius:8px;padding:10px 12px;background:#111;color:#fff;font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap}
+.wellbeing-empty{min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#888;padding:20px}
+.wellbeing-empty>span{font-size:24px;color:#f36b2b}.wellbeing-empty strong{font-size:11px;color:#333;margin-top:8px}.wellbeing-empty p{font-size:9px;line-height:1.6;max-width:280px}
+.wellbeing-professional-empty{display:flex;align-items:flex-start;gap:14px;padding:22px;border:1px solid #eee;border-radius:14px;background:#fff}
+.wellbeing-professional-empty>span{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#fff0e8;color:#f36b2b;font-size:20px}
+.wellbeing-professional-empty strong{font-size:12px;color:#111}.wellbeing-professional-empty p{font-size:10px;color:#777;line-height:1.7;margin:5px 0 0}
+.wellbeing-practitioner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wellbeing-practitioner{display:flex;gap:12px;padding:17px;border:1px solid #eee;border-radius:13px;background:#fff}
+.wellbeing-practitioner-avatar{width:40px;height:40px;border-radius:50%;background:#fff0e8;color:#f36b2b;display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 40px}
+.wellbeing-practitioner strong,.wellbeing-practitioner small{display:block}.wellbeing-practitioner strong{font-size:12px;color:#111}.wellbeing-practitioner small{font-size:9px;color:#f36b2b;margin-top:3px}.wellbeing-practitioner p{font-size:10px;line-height:1.6;color:#777;margin:7px 0 0}
+.wellbeing-bookings{display:flex;flex-direction:column;gap:9px}
+.wellbeing-booking{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #eee;border-radius:12px;background:#fff}
+.wellbeing-booking-date{width:43px;height:47px;border-radius:9px;background:#fff0e8;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f36b2b;flex:0 0 43px}
+.wellbeing-booking-date strong{font-size:18px}.wellbeing-booking-date span{font-size:8px;text-transform:uppercase}
+.wellbeing-booking-info{display:flex;flex-direction:column;gap:3px;flex:1}.wellbeing-booking-info strong{font-size:11px;color:#111}.wellbeing-booking-info small,.wellbeing-booking-info>span{font-size:9px;color:#888}
+.wellbeing-join-button{padding:10px 13px;border-radius:8px;background:#f36b2b;color:#fff;text-decoration:none;font-size:9px;font-weight:800;white-space:nowrap}
+.wellbeing-waiting{font-size:9px;color:#888}
+.wellbeing-alert{padding:12px 15px;border-radius:9px;font-size:10px}.wellbeing-alert.error{background:#fff0ee;color:#a13a2b}.wellbeing-alert.success{background:#fff4ed;color:#a95125}
+.worker-schedule-page{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.worker-schedule-intro{padding:30px;border-radius:16px;background:linear-gradient(110deg,#171717,#353535);color:#fff}
+.worker-schedule-intro h1{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:500;margin:9px 0}.worker-schedule-intro p{font-size:11px;color:#ddd;max-width:600px;line-height:1.7}
+.worker-schedule-form,.worker-schedule-list{background:#fff;border:1px solid #eee;border-radius:15px;padding:22px}
+.worker-schedule-form h2,.worker-schedule-list h2{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:500;margin:6px 0;color:#111}
+.worker-schedule-form p{font-size:10px;color:#888;margin:0}
+.worker-schedule-controls{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px;margin-top:18px}
+.worker-schedule-controls label{display:flex;flex-direction:column;gap:7px;font-size:9px;color:#666}
+.worker-schedule-controls input,.worker-schedule-controls select,.worker-meeting-link input{height:39px;border:1px solid #e5e5e5;border-radius:8px;padding:0 10px;font:inherit;color:#222;background:#fff}
+.worker-schedule-item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:15px 0;border-top:1px solid #eee}
+.worker-schedule-item>div:first-child{display:flex;flex-direction:column;gap:4px}.worker-schedule-item strong{font-size:11px;color:#111}.worker-schedule-item small,.worker-schedule-item span{font-size:9px;color:#888}
+.worker-slot-status{border-radius:20px;padding:6px 9px;background:#fff1e9;color:#c15a27!important;text-transform:capitalize}
+.worker-slot-status.booked{background:#eee;color:#444!important}
+.worker-meeting-link{grid-column:1/-1;display:flex;gap:8px}.worker-meeting-link input{flex:1}
+@media(max-width:760px){.wellbeing-discipline-grid,.wellbeing-calendar-layout{grid-template-columns:1fr}.wellbeing-practitioner-grid{grid-template-columns:1fr}.wellbeing-cover{padding:26px;min-height:260px}.wellbeing-cover h2{font-size:32px}.wellbeing-cover-mark{width:90px;height:90px;flex-basis:90px}.wellbeing-cover-mark span{font-size:30px}.wellbeing-cover-mark small{display:none}.worker-schedule-controls{grid-template-columns:1fr}.wellbeing-booking{flex-wrap:wrap}.wellbeing-join-button{margin-left:56px}}
+@media(max-width:440px){.wellbeing-cover-mark{display:none}.wellbeing-cover{padding:23px}.wellbeing-section-heading{align-items:flex-start}.wellbeing-today-count{padding:8px 10px}.wellbeing-slot{align-items:flex-start}.wellbeing-slot>button{padding:9px}.worker-meeting-link{flex-direction:column}}
