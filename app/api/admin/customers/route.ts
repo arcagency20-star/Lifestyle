@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
-import { requireAppRole } from "@/lib/authorization";
+import { getCurrentAuthorizedUser } from "@/lib/authorization";
 import { getDatabase } from "@/lib/database";
 
 export async function GET(request: Request) {
   try {
-    await requireAppRole(["admin"]);
+    const user = await getCurrentAuthorizedUser();
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    if (user.role !== "admin") return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
     const { searchParams } = new URL(request.url);
     const search = (searchParams.get("q") ?? "").trim().slice(0, 100);
     const sql = getDatabase();
@@ -18,10 +20,8 @@ export async function GET(request: Request) {
         WHERE customer_id = c.id
         ORDER BY created_at DESC LIMIT 1
       ) m ON true
-      WHERE ${search} = ''
-        OR c.full_name ILIKE ${'%' + search + '%'}
-      ORDER BY c.created_at DESC
-      LIMIT 200
+      WHERE ${search} = '' OR c.full_name ILIKE ${'%' + search + '%'}
+      ORDER BY c.created_at DESC LIMIT 200
     `;
     return NextResponse.json({ customers });
   } catch (error) {
