@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -32,19 +31,28 @@ export async function POST(request: Request) {
   if (validMessages.at(-1)?.role !== "user") return NextResponse.json({ error: "Please send a message to continue." }, { status: 400 });
 
   const baseUrl = (process.env.OLLAMA_BASE_URL || (process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:11434")).replace(/\/+$/, "");
-  if (!baseUrl) return NextResponse.json({ error: "The assistant is not connected yet. Please contact our team instead." }, { status: 503 });
+  const proxyToken = process.env.OLLAMA_PROXY_TOKEN;
+  if (!baseUrl || !proxyToken) return NextResponse.json({ error: "The assistant is not connected yet. Please contact our team instead." }, { status: 503 });
+
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 45_000);
+  const timeout = setTimeout(() => controller.abort(), 90_000);
   try {
     const response = await fetch(`${baseUrl}/api/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: process.env.OLLAMA_MODEL || "qwen3:8b", messages: [{ role: "system", content: systemPrompt }, ...validMessages], stream: false, options: { num_predict: 450, temperature: 0.5 } }),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${proxyToken}` },
+      body: JSON.stringify({
+        model: process.env.OLLAMA_MODEL || "hf.co/tensorblock/Qwen_Qwen3-0.6B-GGUF:Q2_K",
+        messages: [{ role: "system", content: systemPrompt }, ...validMessages],
+        stream: false,
+        think: false,
+        keep_alive: "30m",
+        options: { num_predict: 160, num_ctx: 512, num_thread: 2, temperature: 0.5 },
+      }),
       signal: controller.signal,
       cache: "no-store",
     });
     if (!response.ok) {
-      console.error("Ollama chat request failed", { status: response.status, model: process.env.OLLAMA_MODEL || "qwen3:8b" });
+      console.error("Ollama chat request failed", { status: response.status, model: process.env.OLLAMA_MODEL || "Qwen3 0.6B" });
       return NextResponse.json({ error: "The assistant service did not accept the request. Please try again later." }, { status: 502 });
     }
     const data: unknown = await response.json();
