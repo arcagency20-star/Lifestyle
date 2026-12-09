@@ -46,6 +46,7 @@ export async function PATCH(request: Request) {
           UPDATE public.worker_applications
           SET review_status = 'approved', reviewed_at = now()
           WHERE id = ${id} AND review_status = 'pending' AND auth_user_id IS NOT NULL
+            AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.auth_user_id = worker_applications.auth_user_id AND r.role = 'admin')
           RETURNING auth_user_id
         ), member AS (
           INSERT INTO public.team_members (auth_user_id, is_active, approved_at)
