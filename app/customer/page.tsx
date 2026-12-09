@@ -1,16 +1,42 @@
-import { Avatar, Tag } from "@/components/Brand";
 import { PortalShell } from "@/components/PortalShell";
+import { getAuth } from "@/lib/auth";
+import { getDatabase } from "@/lib/database";
+import { getPlan } from "@/lib/plans";
+import { redirect } from "next/navigation";
 
-const nav = [{label:"Overview",href:"/",icon:"⌂"},{label:"My plan",href:"/plan",icon:"◷"},{label:"Appointments",href:"/appointments",icon:"▦"},{label:"Messages",href:"/messages",icon:"✉"},{label:"Community",href:"/customer/community",icon:"◎"},{label:"Resources",href:"/resources",icon:"▤"}];
+const nav = [
+  { label: "Overview", href: "/customer", icon: "⌂" },
+  { label: "My plan", href: "/customer/plan", icon: "◷" },
+  { label: "Appointments", href: "/customer/appointments", icon: "▦" },
+  { label: "Messages", href: "/customer/messages", icon: "✉" },
+  { label: "Community", href: "/customer/community", icon: "◎" },
+  { label: "Resources", href: "/customer/resources", icon: "▤" },
+];
 
-export default function CustomerPortal() {
-  return <PortalShell eyebrow="YOUR SPACE" title="Your overview" active="Overview" nav={nav}>
-    <div className="welcome-row"><div><div className="eyebrow">MONDAY, 14 DECEMBER</div><h1>Good morning, Alex <span className="wave">✳</span></h1><p className="muted">A new week is a fresh chance to care for yourself.</p></div><button className="button button-dark">View my plan <span>↗</span></button></div>
-    <div className="customer-hero-card"><div className="customer-card-copy"><Tag>YOUR WEEK, YOUR WAY</Tag><h2>Consistency over<br /><em>perfection.</em></h2><p>Two small actions are waiting for you this week. Choose what feels right today.</p><a className="button button-dark" href="/plan">See this week <span>↗</span></a></div><div className="weekly-orbit"><div className="orbit-ring"><div className="orbit-center"><strong>2</strong><span>of 3 steps</span></div><span className="orbit-dot dot-one">✓</span><span className="orbit-dot dot-two">✓</span><span className="orbit-dot dot-three">3</span></div><span className="orbit-caption">You’re building a rhythm</span></div></div>
-    <div className="content-grid"><section className="panel next-session"><div className="panel-head"><div><div className="eyebrow">UP NEXT</div><h2>Your next session</h2></div><a href="/appointments" className="subtle-link">All appointments <span>↗</span></a></div><div className="session-row"><div className="date-tile"><strong>18</strong><span>DEC</span></div><div className="session-details"><strong>Movement check-in</strong><span><Avatar initials="JT" tone="blue" /> Jordan Taylor <i /> 10:30 am</span></div><Tag tone="blue">IN PERSON</Tag></div><div className="session-location">⌖ &nbsp; Wellnest Studio, Green House</div><div className="panel-divider" /><a className="card-link" href="/appointments">View appointment details <span>↗</span></a></section>
-      <section className="panel coach-note"><div className="panel-head"><div><div className="eyebrow">A NOTE FOR YOU</div><h2>From your team</h2></div><span className="note-spark">✳</span></div><p>“Remember, a ten-minute walk is still a walk. You’re doing better than you think.”</p><div className="coach-by"><Avatar initials="JT" tone="blue" /><span><strong>Jordan Taylor</strong><small>Your movement coach</small></span><span className="note-date">Yesterday</span></div></section>
+export const dynamic = "force-dynamic";
+
+export default async function CustomerPortal() {
+  const { data: session } = await getAuth().getSession();
+  if (!session?.user) redirect("/login?next=/customer");
+  const sql = getDatabase();
+  const [customer] = await sql`SELECT id, full_name FROM public.customer_profiles WHERE auth_user_id = ${session.user.id} LIMIT 1`;
+  const [subscription] = customer ? await sql`SELECT plan_key, status FROM public.membership_subscriptions WHERE customer_id = ${customer.id} ORDER BY created_at DESC LIMIT 1` : [];
+  const name = customer?.full_name || session.user.name || session.user.email?.split("@")[0] || "there";
+  const firstName = String(name).split(/\\s+/)[0];
+  const plan = subscription ? getPlan(subscription.plan_key) : null;
+  const initials = String(name).split(/\\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase();
+
+  return <PortalShell eyebrow="YOUR SPACE" title="Your overview" active="Overview" nav={nav} user={initials}>
+    <div className="customer-dashboard">
+      <div className="customer-dashboard-heading"><div><div className="eyebrow">YOUR WELLNEST SPACE</div><h1>Welcome back, {firstName} <span>✳</span></h1><p>A fresh opportunity to care for yourself, one step at a time.</p></div><a className="customer-primary-link" href="/customer/plan">View my plan ↗</a></div>
+      <section className="customer-dashboard-hero"><div><span className="customer-overline">YOUR WELLBEING JOURNEY</span><h2>Progress, not<br/><em>perfection.</em></h2><p>Explore your membership, find practical wellbeing resources and stay connected with the Wellnest community.</p><a href="/customer/resources" className="customer-hero-link">Explore your resources ↗</a></div><div className="customer-hero-art"><span>✳</span><small>MAKE SPACE<br/>FOR YOURSELF</small></div></section>
+      <div className="customer-dashboard-grid">
+        <a className="customer-dashboard-card" href="/customer/plan"><span className="customer-dashboard-icon">◷</span><small>YOUR MEMBERSHIP</small><h3>{plan?.name || "Choose your plan"}</h3><p>{subscription ? `Status: ${subscription.status.replaceAll("_", " ")}` : "See the plans and choose what works for you."}</p><b>{plan ? "View membership details" : "Explore membership options"} ↗</b></a>
+        <a className="customer-dashboard-card" href="/customer/appointments"><span className="customer-dashboard-icon">▦</span><small>SESSIONS</small><h3>Appointments</h3><p>Visit your appointment space and find out how to request a session.</p><b>Open appointments ↗</b></a>
+        <a className="customer-dashboard-card" href="/customer/messages"><span className="customer-dashboard-icon">✉</span><small>STAY CONNECTED</small><h3>Talk to our team</h3><p>Find the right way to reach Wellnest when you need support.</p><b>Get in touch ↗</b></a>
+        <a className="customer-dashboard-card" href="/customer/community"><span className="customer-dashboard-icon">◎</span><small>TOGETHER IS BETTER</small><h3>Community</h3><p>Share encouragement, ideas and moments with other members.</p><b>Visit community ↗</b></a>
+      </div>
+      <section className="customer-dashboard-bottom"><div><span className="customer-overline">A GENTLE REMINDER</span><h2>Small steps count.</h2><p>You don't need to change everything today. Choose one helpful action and make it your own.</p></div><a href="/customer/resources">Find a place to start ↗</a></section>
     </div>
-    <div className="panel actions-panel"><div className="panel-head"><div><div className="eyebrow">GENTLE REMINDERS</div><h2>Your small steps</h2></div><a href="/plan" className="subtle-link">Open my plan <span>↗</span></a></div><div className="action-list"><div className="action-item"><span className="check-circle checked">✓</span><div><strong>Take a short walk after lunch</strong><small>Movement · This week</small></div><Tag tone="sage">DONE</Tag></div><div className="action-item"><span className="check-circle" /><div><strong>Try the balanced breakfast idea</strong><small>Nutrition · This week</small></div><button className="action-button">Mark done</button></div></div></div>
-    <div className="soft-reminder"><span>♡</span><p><strong>Take what you need, leave what you don’t.</strong> Your plan can change as life does.</p><a href="mailto:hello@wellnest.example">Talk to your team <span>↗</span></a></div>
   </PortalShell>;
 }
