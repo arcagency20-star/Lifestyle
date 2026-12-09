@@ -3,7 +3,8 @@ set -euo pipefail
 
 export OLLAMA_HOST="${OLLAMA_HOST:-0.0.0.0:11434}"
 export OLLAMA_MODELS="${OLLAMA_MODELS:-/root/.ollama/models}"
-MODEL="${OLLAMA_MODEL:-hf.co/tensorblock/Qwen_Qwen3-0.6B-GGUF:Q3_K_M}"
+MODEL="${OLLAMA_MODEL:-hf.co/tensorblock/Qwen_Qwen3-0.6B-GGUF:Q2_K}"
+OLD_MODEL="hf.co/tensorblock/Qwen_Qwen3-0.6B-GGUF:Q3_K_M"
 
 ollama serve &
 SERVER_PID=$!
@@ -29,6 +30,8 @@ if [ "$READY" -ne 1 ]; then
   exit 1
 fi
 
+# Free the previous Q3 model before downloading Q2; the persistent volume is only 500 MB.
+ollama rm "$OLD_MODEL" || true
 ollama pull "$MODEL"
 echo "Ollama model is ready: $MODEL"
 wait "$SERVER_PID"
