@@ -1,7 +1,7 @@
 import { Avatar, Tag } from "@/components/Brand";
 import { PortalShell } from "@/components/PortalShell";
 
-const nav = [{label:"Overview",href:"/",icon:"⌂"},{label:"My plan",href:"/plan",icon:"◷"},{label:"Appointments",href:"/appointments",icon:"▦"},{label:"Messages",href:"/messages",icon:"✉"},{label:"Resources",href:"/resources",icon:"▤"}];
+const nav = [{label:"Overview",href:"/",icon:"⌂"},{label:"My plan",href:"/plan",icon:"◷"},{label:"Appointments",href:"/appointments",icon:"▦"},{label:"Messages",href:"/messages",icon:"✉"},{label:"Community",href:"/community",icon:"◎"},{label:"Resources",href:"/resources",icon:"▤"}];
 
 export default function CustomerPortal() {
   return <PortalShell eyebrow="YOUR SPACE" title="Your overview" active="Overview" nav={nav}>
