@@ -6,7 +6,9 @@ const plans = [
   { name: "Whole self", detail: "Movement, nutrition and mental wellbeing together.", icon: "✳", tone: "plan-violet" },
 ];
 
-export default function RegisterPage() {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+  const { plan: selectedPlan } = await searchParams;
+  const activePlan = plans.some(item => item.name.toLowerCase().replaceAll(" ", "-") === selectedPlan) ? selectedPlan : "move";
   return <main className="auth-page register-page">
     <section className="auth-photo auth-photo-register" aria-label="Outdoor movement and wellbeing">
       <Brand light />
@@ -19,7 +21,7 @@ export default function RegisterPage() {
         <div className="auth-form">
           <div className="auth-fields-row"><label>Your name<input type="text" name="name" placeholder="Your name" autoComplete="name" /></label><label>Email address<input type="email" name="email" placeholder="you@example.com" autoComplete="email" /></label></div>
           <fieldset className="plan-choices"><legend>Choose your subscription</legend><p className="plan-hint">Select a starting point. You can adjust your support later.</p>
-            {plans.map((plan, index) => <label className={`plan-choice ${plan.tone}`} key={plan.name}><input type="radio" name="subscription" value={plan.name.toLowerCase().replaceAll(" ", "-")} defaultChecked={index === 0} /><span className="plan-icon">{plan.icon}</span><span className="plan-copy"><strong>{plan.name}</strong><small>{plan.detail}</small></span><span className="plan-check" aria-hidden="true">✓</span></label>)}
+            {plans.map(plan => { const value = plan.name.toLowerCase().replaceAll(" ", "-"); return <label className={`plan-choice ${plan.tone}`} key={plan.name}><input type="radio" name="subscription" value={value} defaultChecked={activePlan === value} /><span className="plan-icon">{plan.icon}</span><span className="plan-copy"><strong>{plan.name}</strong><small>{plan.detail}</small></span><span className="plan-check" aria-hidden="true">✓</span></label>; })}
           </fieldset>
           <button className="button button-bright auth-submit" type="button">Continue <span>→</span></button>
         </div>
